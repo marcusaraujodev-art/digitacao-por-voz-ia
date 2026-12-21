@@ -1,0 +1,8 @@
+# Saida da compilacao (build.bat gera de novo)
+AIVoiceTyping.exe
+*.o
+# Headers C++/WinRT gerados pelo build.bat a partir do Windows (65 MB)
+cppwinrt/
+
+# Listas e estilos da empresa: ficam fora do projeto e são importados no app
+*.csv
