@@ -477,3 +477,11 @@ DWORD WINAPI ControlThreadProc(void*) {
     return 0;
 }
 
+// Modo reunião (23_reuniao.h), usado pela bandeja, pelas configurações e no
+// encerramento.
+bool MeetingRunning();
+ULONGLONG MeetingElapsedMs();
+void ToggleMeeting();
+std::wstring MeetingsFolder();
+void StopMeetingForShutdown();
+

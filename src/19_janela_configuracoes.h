@@ -158,6 +158,10 @@ enum Act {
     ActHistoryToggle,
     ActSaveHistory,
     ActOpenHistoryFolder,
+    ActMeeting,
+    ActMeetingNotice,
+    ActMeetingSummary,
+    ActOpenMeetingsFolder,
     ActHistoryCopy,
     ActHistoryDelete,
     ActHistoryClear,
@@ -3040,6 +3044,50 @@ void SettingsWindow::BuildGeneral(float x, float w, float& y) {
                   ActOpenHistoryFolder);
         y += 32 + 12;
     }
+    // Modo reunião (23_reuniao.h).
+    AddSection(x, w, y, T(L"Meeting mode", L"Modo reunião"));
+    Widget meeting;
+    meeting.kind = W::Button;
+    meeting.act = ActMeeting;
+    meeting.text = MeetingRunning() ? T(L"End", L"Encerrar") : T(L"Start", L"Iniciar");
+    AddRow(x, w, y, T(L"Transcribe a meeting", L"Transcrever uma reunião"),
+           T(L"Teams, Meet, Zoom or any other: records your microphone (\"You\") and the "
+             L"computer's sound (\"Participants\") and saves the transcript as it goes. Also in "
+             L"the notification area icon. Use a headset: with speakers, the microphone also "
+             L"picks up the participants.",
+             L"Teams, Meet, Zoom ou outro: grava o seu microfone (\"Você\") e o som do "
+             L"computador (\"Participantes\") e salva a transcrição enquanto acontece. Também "
+             L"no ícone da bandeja. Use fone: com caixa de som, o microfone também capta os "
+             L"participantes."),
+           meeting, 110);
+    Widget notice;
+    notice.kind = W::Toggle;
+    notice.act = ActMeetingNotice;
+    notice.on = c.meetingNotice;
+    AddRow(x, w, y, T(L"Notify the participants", L"Avisar os participantes"),
+           T(L"When it starts, copies a notice that the meeting is being transcribed, to paste "
+             L"in the meeting chat. Off, nothing is copied.",
+             L"Ao começar, copia um aviso de que a reunião está sendo transcrita, para colar no "
+             L"chat da reunião. Desligado, nada é copiado."),
+           notice, 44);
+    Widget summary;
+    summary.kind = W::Select;
+    summary.act = ActMeetingSummary;
+    summary.options = {T(L"Ask at the end", L"Perguntar no fim"),
+                       T(L"Always write the minutes", L"Sempre gerar a ata"),
+                       T(L"Transcript only", L"Só a transcrição")};
+    summary.selected = c.meetingSummary == "always" ? 1 : c.meetingSummary == "never" ? 2 : 0;
+    AddRow(x, w, y, T(L"Minutes with AI", L"Ata com IA"),
+           T(L"Summary, decisions and tasks, written by the text provider from the transcript. "
+             L"The transcript itself uses no tokens; the minutes do (a long meeting is "
+             L"summarized in parts).",
+             L"Resumo, decisões e tarefas, escritos pelo provedor de texto a partir da "
+             L"transcrição. A transcrição não gasta tokens; a ata gasta (reunião longa é "
+             L"resumida em partes)."),
+           summary, 300);
+    AddButton(x, y, T(L"Open meetings folder", L"Abrir pasta das reuniões"),
+              ActOpenMeetingsFolder);
+    y += 32 + 12;
     Widget redo;
     redo.kind = W::Button;
     redo.act = ActWizardRedo;
@@ -3309,6 +3357,12 @@ void SettingsWindow::BuildAbout(float x, float w, float& y) {
           L"O que você dita só é gravado em disco se você ligar \"Salvar o histórico em "
           L"arquivo\" (Geral; vem desligado). Fora isso, o histórico fica na memória e some "
           L"quando o app fecha. O log (log.txt) nunca tem o texto ditado."),
+        T(L"Meeting mode: the meeting's audio goes to the speech provider and the transcript is "
+          L"saved to disk (reunioes folder). Only if you ask for the minutes does the transcript "
+          L"go to the text provider.",
+          L"Modo reunião: o áudio da reunião vai ao provedor de voz e a transcrição é gravada em "
+          L"disco (pasta reunioes). Só se você pedir a ata a transcrição vai ao provedor de "
+          L"texto."),
         T(L"The keys are stored encrypted for your Windows account.",
           L"As chaves ficam criptografadas para a sua conta do Windows."),
     };
@@ -4804,6 +4858,24 @@ void SettingsWindow::Run(const Widget& w, int option) {
         case ActSaveHistory:
             UpdateConfig([](Config& c) { c.saveHistory = !c.saveHistory; });
             break;
+        case ActMeeting:
+            ToggleMeeting();
+            break;
+        case ActMeetingNotice:
+            UpdateConfig([](Config& c) { c.meetingNotice = !c.meetingNotice; });
+            break;
+        case ActMeetingSummary: {
+            static constexpr const char* kModes[] = {"ask", "always", "never"};
+            if (option >= 0 && option < (int)std::size(kModes)) {
+                UpdateConfig([&](Config& c) { c.meetingSummary = kModes[option]; });
+            }
+            break;
+        }
+        case ActOpenMeetingsFolder:
+            if (const std::wstring folder = MeetingsFolder(); !folder.empty()) {
+                ShellExecute(nullptr, L"open", folder.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+            }
+            return;
         case ActOpenHistoryFolder:
             if (const std::wstring folder = SavedHistoryFolder(); !folder.empty()) {
                 ShellExecute(nullptr, L"open", folder.c_str(), nullptr, nullptr, SW_SHOWNORMAL);

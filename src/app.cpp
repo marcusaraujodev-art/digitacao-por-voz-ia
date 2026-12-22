@@ -29,6 +29,7 @@
 //   20_bandeja.h                   o ícone perto do relógio e o menu dele
 //   21_inicio_e_fim.h              thread da interface, início e encerramento do app
 //   22_traducoes.h                 textos da interface em todos os idiomas
+//   23_reuniao.h                   modo reunião: transcrição da reunião e ata
 //   app.cpp (este)                 ponto de entrada (wWinMain)
 
 #include "plataforma.h"
@@ -55,6 +56,7 @@
 #include "20_bandeja.h"
 #include "21_inicio_e_fim.h"
 #include "22_traducoes.h"
+#include "23_reuniao.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 // Ponto de entrada do .exe (substitui o processo "windhawk.exe -tool-mod").

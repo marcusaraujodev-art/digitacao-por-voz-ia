@@ -21,6 +21,7 @@ constexpr UINT kCmdProgramNames = 509;
 constexpr UINT kCmdReplacements = 510;
 constexpr UINT kCmdWorkDictionary = 511;
 constexpr UINT kCmdAskAi = 512;
+constexpr UINT kCmdMeeting = 513;
 constexpr UINT kCmdAutostart = 507;
 constexpr UINT kCmdQuit = 508;
 
@@ -158,6 +159,19 @@ void TrayIcon::ShowMenu() {
                          : T(L"Dictate now", L"Ditar agora"));
     AppendMenu(menu, MF_STRING | (recording ? MF_GRAYED : 0), kCmdPasteLast,
                T(L"Paste last dictation", L"Colar último ditado"));
+    // Modo reunião: iniciar, encerrar (com o tempo) ou esperando a ata.
+    {
+        std::wstring meeting = T(L"Start meeting mode", L"Iniciar modo reunião");
+        UINT flags = MF_STRING;
+        if (const ULONGLONG elapsed = MeetingElapsedMs()) {
+            meeting = T(L"End meeting", L"Encerrar reunião");
+            meeting += L" (" + std::to_wstring(elapsed / 60000) + L" min)";
+        } else if (MeetingRunning()) {
+            meeting = T(L"Finishing the meeting…", L"Finalizando a reunião…");
+            flags |= MF_GRAYED;
+        }
+        AppendMenu(menu, flags, kCmdMeeting, meeting.c_str());
+    }
     AppendMenu(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenu(menu, MF_POPUP, (UINT_PTR)styles, T(L"Style", L"Estilo"));
     AppendMenu(menu, MF_POPUP, (UINT_PTR)strengths,
@@ -233,6 +247,8 @@ void TrayIcon::Run(UINT command) {
         UpdateConfig([](Config& c) { c.workDictionary = !c.workDictionary; });
     } else if (command == kCmdAskAi) {
         UpdateConfig([](Config& c) { c.askAi = !c.askAi; });
+    } else if (command == kCmdMeeting) {
+        ToggleMeeting();
     } else if (command == kCmdProgramNames) {
         SetProgramNames(!g_programNames);
     } else if (command == kCmdReplacements) {

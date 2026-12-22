@@ -162,6 +162,8 @@ BOOL AppInit() {
 void AppShutdown() {
     g_stopping = true;
     SetEvent(g_stopEvent);
+    // A reunião em andamento: o que já foi transcrito fica no arquivo.
+    StopMeetingForShutdown();
     if (g_ctlThread) {
         {
             std::lock_guard guard(g_ctlLock);

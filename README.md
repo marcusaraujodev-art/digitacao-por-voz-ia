@@ -19,6 +19,8 @@ aparece no campo onde está o cursor, já com pontuação e no estilo que você 
 - **Histórico:** os ditados da sessão ficam na memória. Se você quiser guardar, a opção
   "Salvar o histórico em arquivo" (Configurações > Geral, desligada por padrão) grava um `.txt`
   por mês em `%LOCALAPPDATA%\AIVoiceTyping\historico`.
+- **Modo reunião:** transcreve uma reunião do Teams, Meet, Zoom ou outro app e, no fim, pode
+  gerar a ata (veja abaixo).
 - **Listas importadas:** planilhas de códigos, substituições e estilos (veja abaixo).
 
 ## Provedores
@@ -38,8 +40,9 @@ O app não tem servidor próprio: ele usa a sua chave de um destes provedores.
 (quando o estilo usa IA). Confira a política de dados de cada um antes de ditar informações
 sensíveis. As chaves ficam no registro do Windows, criptografadas para a sua conta (DPAPI). O
 texto ditado só vai para o disco se você ligar "Salvar o histórico em arquivo", e esse arquivo
-não é criptografado. O log técnico (`%LOCALAPPDATA%\AIVoiceTyping\log.txt`) nunca guarda o
-texto ditado.
+não é criptografado. No modo reunião, o áudio da reunião vai para o provedor de transcrição e,
+se você pedir a ata, a transcrição vai para o provedor de IA. O log técnico
+(`%LOCALAPPDATA%\AIVoiceTyping\log.txt`) nunca guarda o texto ditado.
 
 ## Como usar
 
@@ -53,6 +56,28 @@ texto ditado.
 
 As configurações abrem pelo ícone na área de notificação, ou abrindo o `.exe` de novo. Pelo
 mesmo ícone, dá para escolher "Iniciar com o Windows".
+
+## Modo reunião
+
+Inicie pelo ícone da bandeja (**Iniciar modo reunião**) ou em **Configurações > Geral > Modo
+reunião**. O app grava duas coisas: o seu microfone ("Você") e o som que sai do computador
+("Participantes"). Por isso funciona com qualquer app de reunião, sem integração e sem entrar na
+reunião como participante.
+
+- **Transcrição:** sai em blocos de cerca de 30 segundos enquanto a reunião acontece, com a hora
+  e quem falou, em `%LOCALAPPDATA%\AIVoiceTyping\reunioes\reuniao-AAAA-MM-DD-HHMM.txt`. Os
+  trechos em silêncio não são enviados. A transcrição não gasta tokens de IA de texto.
+- **Ata com IA** (resumo, pontos discutidos, decisões, tarefas e pendências): escolha entre
+  "Perguntar no fim" (padrão), "Sempre gerar a ata" ou "Só a transcrição". Em reuniões longas,
+  a ata é feita por partes, para caber no limite do provedor. Ela vai para um arquivo
+  `...-ata.txt` ao lado da transcrição.
+- **Avisar os participantes:** ligado (padrão), ao começar o app copia um aviso de que a reunião
+  está sendo transcrita, para você colar no chat da reunião. Avisar os participantes é sua
+  responsabilidade: em muitos lugares, gravar sem consentimento é proibido.
+- **Use fone de ouvido.** Com caixa de som, o microfone também capta os participantes, e as
+  falas deles aparecem duas vezes.
+- O app não separa os participantes entre si: todos aparecem como "Participantes". A reunião
+  para sozinha depois de 4 horas.
 
 ## Listas importadas (planilhas)
 

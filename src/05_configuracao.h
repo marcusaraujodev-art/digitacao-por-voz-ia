@@ -70,6 +70,11 @@ struct Config {
     // .txt por mês). Desligado por padrão: o texto ditado só vai para o disco
     // se a pessoa pedir.
     bool saveHistory = false;
+    // Modo reunião: ao começar, copia um aviso para colar no chat da reunião.
+    bool meetingNotice = true;
+    // Modo reunião, a ata no fim: "ask" (pergunta), "always", "never" (só a
+    // transcrição, sem gastar tokens).
+    std::string meetingSummary = "ask";
     // A short blip when recording starts and ends.
     bool sounds = true;
     // The highlight color ("#RRGGBB").
@@ -342,6 +347,9 @@ void NormalizeConfig(Config* c) {
     if (c->micFilter != "medium" && c->micFilter != "strong") {
         c->micFilter = "off";
     }
+    if (c->meetingSummary != "always" && c->meetingSummary != "never") {
+        c->meetingSummary = "ask";
+    }
     c->userName = CleanText(c->userName, 40);
     c->dictateHotkey = CleanText(c->dictateHotkey, 60);
     c->translateHotkey = CleanText(c->translateHotkey, 60);
@@ -446,6 +454,8 @@ std::string ConfigToJson(const Config& c) {
                        ",\"overlayTop\":" + boolean(c.overlayTop) +
                        ",\"historyEnabled\":" + boolean(c.historyEnabled) +
                        ",\"saveHistory\":" + boolean(c.saveHistory) +
+                       ",\"meetingNotice\":" + boolean(c.meetingNotice) +
+                       ",\"meetingSummary\":" + JsonQuote(c.meetingSummary) +
                        ",\"userName\":" + JsonQuote(c.userName) +
                        ",\"onboarded\":" + boolean(c.onboarded) +
                        ",\"chatModel\":" + JsonQuote(c.chatModel) +
@@ -533,6 +543,8 @@ Config ConfigFromJson(std::string_view text) {
     boolean("overlayTop", &c.overlayTop);
     boolean("historyEnabled", &c.historyEnabled);
     boolean("saveHistory", &c.saveHistory);
+    boolean("meetingNotice", &c.meetingNotice);
+    str("meetingSummary", &c.meetingSummary);
     boolean("workDictionary", &c.workDictionary);
     boolean("askAi", &c.askAi);
     str("userName", &c.userName);
