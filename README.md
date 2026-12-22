@@ -15,8 +15,10 @@ aparece no campo onde está o cursor, já com pontuação e no estilo que você 
   (`Tab` alterna). Sem IA, o texto não passa pela IA que reescreve.
 - **Tradução:** um atalho próprio dita e já traduz.
 - **Comando:** selecione um texto, aperte o atalho e diga o que fazer com ele.
-- **Prévia ao vivo** enquanto você fala, **histórico** da sessão (só em memória) e **filtro de
-  vozes ao redor** para salas barulhentas.
+- **Prévia ao vivo** enquanto você fala e **filtro de vozes ao redor** para salas barulhentas.
+- **Histórico:** os ditados da sessão ficam na memória. Se você quiser guardar, a opção
+  "Salvar o histórico em arquivo" (Configurações > Geral, desligada por padrão) grava um `.txt`
+  por mês em `%LOCALAPPDATA%\AIVoiceTyping\historico`.
 - **Listas importadas:** planilhas de códigos, substituições e estilos (veja abaixo).
 
 ## Provedores
@@ -35,12 +37,17 @@ O app não tem servidor próprio: ele usa a sua chave de um destes provedores.
 **Privacidade:** o áudio vai para o provedor de transcrição, e o texto vai para o provedor de IA
 (quando o estilo usa IA). Confira a política de dados de cada um antes de ditar informações
 sensíveis. As chaves ficam no registro do Windows, criptografadas para a sua conta (DPAPI). O
-histórico fica só na memória, e o log técnico (`%LOCALAPPDATA%\AIVoiceTyping\log.txt`) nunca
-guarda o texto ditado.
+texto ditado só vai para o disco se você ligar "Salvar o histórico em arquivo", e esse arquivo
+não é criptografado. O log técnico (`%LOCALAPPDATA%\AIVoiceTyping\log.txt`) nunca guarda o
+texto ditado.
 
 ## Como usar
 
-1. Baixe ou compile o `AIVoiceTyping.exe` e dê dois cliques.
+1. Baixe o `AIVoiceTyping.exe` na página de
+   [Releases](https://github.com/marcusaraujodev-art/digitacao-por-voz-ia/releases/latest)
+   (ou compile, veja abaixo) e dê dois cliques. Como o `.exe` não tem assinatura digital, o
+   Windows pode mostrar "O Windows protegeu o computador": clique em "Mais informações" >
+   "Executar assim mesmo".
 2. Na primeira vez, o app pede a chave de um provedor.
 3. Clique em qualquer campo de texto, aperte `Ctrl+Shift+Espaço`, fale e aperte de novo.
 

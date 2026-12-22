@@ -177,6 +177,66 @@ void AddHistory(HistoryItem item) {
     NotifyHistory();
 }
 
+// Histórico salvo (Config::saveHistory): cada ditado vai para o fim de
+// %LOCALAPPDATA%\AIVoiceTyping\historico\historico-AAAA-MM.txt, um arquivo por
+// mês, em texto simples (Bloco de Notas, Ctrl+F). Sem criptografia: fica
+// legível para quem usa a mesma conta do Windows.
+std::mutex g_savedHistoryLock;
+
+// A pasta do histórico salvo (criada se preciso); vazio se não deu.
+std::wstring SavedHistoryFolder() {
+    WCHAR path[MAX_PATH];
+    if (!platform::DataFolder(path)) {
+        return L"";
+    }
+    std::wstring folder = std::wstring(path) + L"\\historico";
+    CreateDirectory(folder.c_str(), nullptr);
+    return folder;
+}
+
+void SaveHistoryItem(const HistoryItem& item, const std::wstring& styleName) {
+    if (Trim(item.text).empty()) {
+        return;
+    }
+    const std::wstring folder = SavedHistoryFolder();
+    if (folder.empty()) {
+        return;
+    }
+    WCHAR name[64];
+    swprintf_s(name, L"\\historico-%04u-%02u.txt", item.time.wYear, item.time.wMonth);
+    WCHAR when[64];
+    swprintf_s(when, L"%02u/%02u/%04u %02u:%02u", item.time.wDay, item.time.wMonth,
+               item.time.wYear, item.time.wHour, item.time.wMinute);
+    std::wstring entry = L"==== " + std::wstring(when);
+    entry += item.command ? L" · Comando" : !item.target.empty() ? L" · Tradução" : L" · Ditado";
+    if (!item.appName.empty()) {
+        entry += L" · " + item.appName;
+    }
+    if (!styleName.empty()) {
+        entry += L" · " + styleName;
+    }
+    entry += L"\r\n" + item.text + L"\r\n";
+    // A transcrição como saiu (só quando a IA mudou o texto).
+    if (!item.command && !Trim(item.raw).empty() && Trim(item.raw) != Trim(item.text)) {
+        entry += L"-- transcrição original:\r\n" + item.raw + L"\r\n";
+    }
+    entry += L"\r\n";
+    std::string bytes = WideToUtf8(entry);
+    std::lock_guard guard(g_savedHistoryLock);
+    HANDLE file = CreateFile((folder + name).c_str(), FILE_APPEND_DATA, FILE_SHARE_READ, nullptr,
+                             OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) {
+        Log(L"Saved history: couldn't open the file");
+        return;
+    }
+    if (GetLastError() != ERROR_ALREADY_EXISTS) {
+        bytes = "\xEF\xBB\xBF" + bytes;  // Arquivo novo: UTF-8 com BOM (Bloco de Notas).
+    }
+    DWORD written = 0;
+    WriteFile(file, bytes.data(), (DWORD)bytes.size(), &written, nullptr);
+    CloseHandle(file);
+}
+
 // A chip redid this dictation.
 void UpdateHistory(UINT64 id,
                    const std::wstring& text,

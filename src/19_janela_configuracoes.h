@@ -156,6 +156,8 @@ enum Act {
     ActPosition,
     ActAutoPaste,
     ActHistoryToggle,
+    ActSaveHistory,
+    ActOpenHistoryFolder,
     ActHistoryCopy,
     ActHistoryDelete,
     ActHistoryClear,
@@ -3017,9 +3019,27 @@ void SettingsWindow::BuildGeneral(float x, float w, float& y) {
     history.act = ActHistoryToggle;
     history.on = c.historyEnabled;
     AddRow(x, w, y, T(L"Keep a history", L"Guardar histórico"),
-           T(L"This session's dictations, only in memory: nothing is saved to disk.",
-             L"Os ditados desta sessão, só na memória: nada é gravado em disco."),
+           T(L"This session's dictations, only in memory: they go when the app closes.",
+             L"Os ditados desta sessão, só na memória: somem quando o app fecha."),
            history, 44);
+    // Histórico salvo em arquivo: desligado por padrão.
+    Widget saved;
+    saved.kind = W::Toggle;
+    saved.act = ActSaveHistory;
+    saved.on = c.saveHistory;
+    AddRow(x, w, y, T(L"Save the history to a file", L"Salvar o histórico em arquivo"),
+           T(L"Every dictation (final text and original transcript) goes to a text file per "
+             L"month in %LOCALAPPDATA%\\AIVoiceTyping\\historico. Not encrypted: anyone using "
+             L"your Windows account can read it.",
+             L"Cada ditado (texto final e transcrição original) vai para um arquivo de texto "
+             L"por mês em %LOCALAPPDATA%\\AIVoiceTyping\\historico. Sem criptografia: quem usa "
+             L"a sua conta do Windows consegue ler."),
+           saved, 44);
+    if (c.saveHistory) {
+        AddButton(x, y, T(L"Open history folder", L"Abrir pasta do histórico"),
+                  ActOpenHistoryFolder);
+        y += 32 + 12;
+    }
     Widget redo;
     redo.kind = W::Button;
     redo.act = ActWizardRedo;
@@ -3283,10 +3303,12 @@ void SettingsWindow::BuildAbout(float x, float w, float& y) {
           L"Tudo o que você dita (CNPJ, nomes, dados de clientes) chega a esses provedores na "
           L"nuvem: confira a política de dados deles, ou use um estilo sem IA para enviar só o "
           L"áudio."),
-        T(L"Nothing you dictate is saved to disk. The history stays in memory and goes when "
-          L"the app closes; the log (log.txt) never has the dictated text.",
-          L"Nada do que você dita é gravado em disco. O histórico fica na memória e some quando "
-          L"o app fecha; o log (log.txt) nunca tem o texto ditado."),
+        T(L"What you dictate is saved to disk only if you turn on \"Save the history to a "
+          L"file\" (General; off by default). Otherwise the history stays in memory and goes "
+          L"when the app closes. The log (log.txt) never has the dictated text.",
+          L"O que você dita só é gravado em disco se você ligar \"Salvar o histórico em "
+          L"arquivo\" (Geral; vem desligado). Fora isso, o histórico fica na memória e some "
+          L"quando o app fecha. O log (log.txt) nunca tem o texto ditado."),
         T(L"The keys are stored encrypted for your Windows account.",
           L"As chaves ficam criptografadas para a sua conta do Windows."),
     };
@@ -4779,6 +4801,14 @@ void SettingsWindow::Run(const Widget& w, int option) {
             }
             break;
         }
+        case ActSaveHistory:
+            UpdateConfig([](Config& c) { c.saveHistory = !c.saveHistory; });
+            break;
+        case ActOpenHistoryFolder:
+            if (const std::wstring folder = SavedHistoryFolder(); !folder.empty()) {
+                ShellExecute(nullptr, L"open", folder.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+            }
+            return;
         case ActHistoryClear:
             ClearHistory();
             m_historyOpen = 0;

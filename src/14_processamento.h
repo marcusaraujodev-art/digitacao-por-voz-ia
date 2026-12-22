@@ -152,7 +152,7 @@ void FinishResult(Job& job, DictationResult result, float seconds) {
         }
     }
     ReleaseSRWLockExclusive(&g_overlayLock);
-    if (job.config.historyEnabled) {
+    if (job.config.historyEnabled || job.config.saveHistory) {
         HistoryItem item;
         item.id = result.id;
         GetLocalTime(&item.time);
@@ -170,7 +170,13 @@ void FinishResult(Job& job, DictationResult result, float seconds) {
         item.seconds = seconds;
         item.provider = result.provider;
         item.voice = result.voice;
-        AddHistory(std::move(item));
+        if (job.config.saveHistory) {
+            SaveHistoryItem(item, result.command ? std::wstring()
+                                                 : ResolveStyle(job.config, result.styleId).name);
+        }
+        if (job.config.historyEnabled) {
+            AddHistory(std::move(item));
+        }
     }
     if (outcome == PasteOutcome::Pasted) {
         NoteCaretAfterPaste();

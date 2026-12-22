@@ -66,6 +66,10 @@ struct Config {
     bool overlayTop = false;
     // This session's dictations, in memory only.
     bool historyEnabled = true;
+    // Grava cada ditado em arquivo (%LOCALAPPDATA%\AIVoiceTyping\historico, um
+    // .txt por mês). Desligado por padrão: o texto ditado só vai para o disco
+    // se a pessoa pedir.
+    bool saveHistory = false;
     // A short blip when recording starts and ends.
     bool sounds = true;
     // The highlight color ("#RRGGBB").
@@ -441,6 +445,7 @@ std::string ConfigToJson(const Config& c) {
                        ",\"autoPaste\":" + boolean(c.autoPaste) +
                        ",\"overlayTop\":" + boolean(c.overlayTop) +
                        ",\"historyEnabled\":" + boolean(c.historyEnabled) +
+                       ",\"saveHistory\":" + boolean(c.saveHistory) +
                        ",\"userName\":" + JsonQuote(c.userName) +
                        ",\"onboarded\":" + boolean(c.onboarded) +
                        ",\"chatModel\":" + JsonQuote(c.chatModel) +
@@ -527,6 +532,7 @@ Config ConfigFromJson(std::string_view text) {
     boolean("autoPaste", &c.autoPaste);
     boolean("overlayTop", &c.overlayTop);
     boolean("historyEnabled", &c.historyEnabled);
+    boolean("saveHistory", &c.saveHistory);
     boolean("workDictionary", &c.workDictionary);
     boolean("askAi", &c.askAi);
     str("userName", &c.userName);

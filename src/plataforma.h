@@ -23,7 +23,7 @@
 #include <cwchar>
 
 #define APP_ID L"ai-voice-typing"
-#define APP_VERSION L"1.1.0"
+#define APP_VERSION L"1.2.0"
 
 namespace platform {
 
