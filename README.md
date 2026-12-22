@@ -43,7 +43,7 @@ texto ditado.
 
 ## Como usar
 
-1. Baixe o `AIVoiceTyping.exe` na página de
+1. Baixe o `digitacao-por-voz-ia.exe` na página de
    [Releases](https://github.com/marcusaraujodev-art/digitacao-por-voz-ia/releases/latest)
    (ou compile, veja abaixo) e dê dois cliques. Como o `.exe` não tem assinatura digital, o
    Windows pode mostrar "O Windows protegeu o computador": clique em "Mais informações" >
